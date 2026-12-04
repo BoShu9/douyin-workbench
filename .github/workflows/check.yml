@@ -14,8 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ['3.8', '3.12']
+        # 用具体版本而非 latest，避免跑在实验性系统上
+        os: [ubuntu-22.04, macos-latest]
+        python: ['3.9', '3.12']
 
     steps:
       - uses: actions/checkout@v4
