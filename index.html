@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音运营工作台</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#fff; --line:#e8eaed; --line-soft:#f0f2f4;
+    --text:#1a1d21; --text-2:#5a6472; --text-3:#9aa4b0;
+    --brand:#fe2c55; --brand-soft:#fff1f4;
+    --money:#c98a00; --money-soft:#fff8e6;
+    --green:#1f9d55; --green-soft:#eaf7f0;
+    --blue:#2563eb; --blue-soft:#eef4ff;
+    --purple:#7c3aed; --purple-soft:#f3eeff;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;line-height:1.6}
+
+  /* 侧栏 */
+  .sidebar{width:216px;background:var(--panel);border-right:1px solid var(--line);
+    padding:22px 0 16px;flex-shrink:0;display:flex;flex-direction:column}
+  .brand{padding:0 20px 24px;display:flex;align-items:center;gap:10px}
+  .brand-icon{width:32px;height:32px;border-radius:9px;background:var(--brand);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
+  .brand-txt{font-weight:600;font-size:14.5px}
+  .brand-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+  .nav{display:flex;flex-direction:column;gap:2px;padding:0 10px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;
+    cursor:pointer;color:var(--text-2);transition:.15s;font-size:14px;position:relative}
+  .nav-item:hover{background:var(--bg);color:var(--text)}
+  .nav-item.active{background:var(--brand-soft);color:var(--brand);font-weight:500}
+  .nav-item.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+    width:3px;height:18px;background:var(--brand);border-radius:0 3px 3px 0}
+  .ico{width:17px;text-align:center;font-size:15px}
+  .badge{margin-left:auto;background:var(--brand);color:#fff;font-size:11px;
+    padding:1px 7px;border-radius:10px;font-weight:600}
+  .nav-sep{height:1px;background:var(--line-soft);margin:16px 20px}
+  .sidebar-foot{margin-top:auto;padding:16px 20px 0;font-size:11.5px;color:var(--text-3);
+    line-height:1.9;border-top:1px solid var(--line-soft)}
+
+  /* 顶栏 */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+    padding:0 28px;gap:16px;background:var(--panel);flex-shrink:0}
+  .acct{display:flex;align-items:center;gap:11px}
+  .avatar{width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,#3d8b5f,#5aa974);display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:600;color:#fff}
+  .acct-name{font-weight:600;font-size:14px;line-height:1.3}
+  .acct-meta{font-size:11.5px;color:var(--text-3);line-height:1.3}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .token-pill{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:20px;
+    background:var(--money-soft);font-size:12px;color:var(--money);font-weight:500}
+  .token-pill.danger{background:var(--brand-soft);color:var(--brand)}
+  .token-pill.ok{background:var(--green-soft);color:var(--green)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .btn{padding:7px 15px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+    color:var(--text-2);cursor:pointer;font-size:13px;font-family:inherit;transition:.15s;font-weight:500}
+  .btn:hover{background:var(--bg);color:var(--text);border-color:#d8dce1}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-primary:hover{background:#e81f47;border-color:#e81f47;color:#fff}
+
+  .content{padding:28px;overflow-y:auto;flex:1}
+  .page{display:none}
+  .page.active{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ph{margin-bottom:24px}
+  .ph h1{font-size:21px;font-weight:600;letter-spacing:-.3px;margin-bottom:5px}
+  .ph .sub{font-size:13px;color:var(--text-3)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .card-t{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card-t .hint{font-size:11.5px;color:var(--text-3);font-weight:400}
+
+  .kpi-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi.primary{background:linear-gradient(135deg,#fff6f8 0%,#fff 62%);border-color:#ffd6df}
+  .kpi.primary::after{content:'';position:absolute;right:-24px;top:-24px;width:96px;height:96px;
+    background:radial-gradient(circle,rgba(254,44,85,.09),transparent 68%);border-radius:50%}
+  .kpi-label{font-size:12.5px;color:var(--text-3);margin-bottom:10px;font-weight:500}
+  .kpi.primary .kpi-label{color:#d4576f}
+  .kpi-val{font-size:30px;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .kpi.primary .kpi-val{font-size:36px;color:var(--brand)}
+  .kpi-sub{font-size:12px;margin-top:9px;color:var(--text-3)}
+  .up{color:var(--green);font-weight:500}
+  .kpi-cta{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--brand);
+    font-weight:500;margin-top:12px;cursor:pointer}
+  .kpi-cta:hover{text-decoration:underline}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;padding:0 12px 11px;color:var(--text-3);font-weight:500;
+    font-size:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:13px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#fafbfc}
+  .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .num.strong{font-weight:600}
+  .num.hot{font-weight:650;color:var(--brand)}
+
+  .chip-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .chip{padding:7px 15px;border-radius:20px;border:1px solid var(--line);background:var(--panel);
+    color:var(--text-2);cursor:pointer;font-size:13px;font-family:inherit;transition:.15s;
+    display:flex;align-items:center;gap:7px;font-weight:500}
+  .chip:hover{border-color:#cfd5dc;color:var(--text)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip .cnt{font-size:11.5px;opacity:.6;font-weight:600}
+  .chip.on .cnt{opacity:.85}
+
+  .lead{display:flex;gap:14px;padding:16px 20px;border-radius:var(--radius);
+    border:1px solid var(--line);margin-bottom:10px;background:var(--panel);
+    transition:.15s;align-items:flex-start;box-shadow:var(--shadow)}
+  .lead:hover{border-color:#cfd5dc;box-shadow:0 2px 8px rgba(16,24,40,.07)}
+  .lead.priority{border-left:3px solid var(--money);background:linear-gradient(90deg,#fffdf7,#fff 22%)}
+  .lead.won{opacity:.55}
+  .lead-body{flex:1;min-width:0}
+  .lead-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap}
+  .lead-user{font-size:13px;font-weight:600}
+  .lead-text{font-size:14px;margin-bottom:9px;line-height:1.55}
+  .lead-src{font-size:12px;color:var(--text-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .lead-actions{display:flex;gap:7px;flex-shrink:0;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .mini-btn{padding:5px 12px;font-size:12.5px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text-2);cursor:pointer;font-family:inherit;
+    transition:.15s;font-weight:500;white-space:nowrap}
+  .mini-btn:hover{background:var(--bg);color:var(--text)}
+  .mini-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .mini-btn.primary:hover{background:#e81f47}
+  .mini-btn.ok{background:var(--green-soft);border-color:#c6e9d6;color:var(--green)}
+
+  .cat{font-size:11.5px;padding:3px 9px;border-radius:6px;font-weight:600;white-space:nowrap}
+  .cat-price{background:var(--money-soft);color:var(--money)}
+  .cat-coop{background:var(--green-soft);color:var(--green)}
+  .cat-ship{background:var(--blue-soft);color:var(--blue)}
+  .cat-ask{background:#f0f2f4;color:var(--text-2)}
+  .cat-like{background:#f0f9fc;color:#0e7b96}
+  .cat-noise{background:#f5f6f8;color:var(--text-3)}
+
+  .status-pill{font-size:11.5px;color:var(--text-3);border:1px solid var(--line);
+    padding:2px 9px;border-radius:6px;background:var(--bg);font-weight:500;white-space:nowrap}
+  .st-new{color:var(--brand);border-color:#ffd6df;background:var(--brand-soft)}
+  .st-contacted{color:var(--blue);border-color:#d3e2ff;background:var(--blue-soft)}
+  .st-quoted{color:var(--money);border-color:#f5e0ab;background:var(--money-soft)}
+  .st-won{color:var(--green);border-color:#c6e9d6;background:var(--green-soft)}
+  .st-lost,.st-ignored{color:var(--text-3)}
+
+  .warn-box{background:var(--money-soft);border:1px solid #f5e0ab;border-radius:10px;
+    padding:14px 16px;font-size:12.5px;color:#8a6100;display:flex;gap:11px;
+    align-items:flex-start;margin:16px 0;line-height:1.65}
+  .guard{background:var(--brand-soft);border:1px solid #ffd6df;border-radius:10px;
+    padding:15px 17px;font-size:13px;color:#b3263f;margin-bottom:18px;line-height:1.7}
+  .guard strong{color:var(--brand)}
+  .info-box{background:var(--blue-soft);border:1px solid #d3e2ff;border-radius:10px;
+    padding:14px 16px;font-size:12.5px;color:#1e4fa8;line-height:1.7;margin-bottom:16px}
+  .info-box strong{color:var(--blue)}
+
+  .note{font-size:12px;color:var(--text-3);margin-top:14px;line-height:1.8}
+  .proto{display:inline-block;padding:2px 8px;background:var(--green-soft);color:var(--green);
+    border-radius:5px;font-size:11px;font-weight:600;margin-right:2px}
+  .proto.warn{background:var(--money-soft);color:var(--money)}
+  code{background:var(--bg);padding:2px 7px;border-radius:5px;font-size:12px;
+    font-family:ui-monospace,Menlo,monospace;color:var(--text-2)}
+
+  .bar-row{margin-bottom:15px}
+  .bar-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}
+  .bar-head .v{font-weight:600;font-variant-numeric:tabular-nums}
+  .bar-track{height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+
+  /* 模态 */
+  .modal-mask{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;
+    align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal-mask.show{display:flex}
+  .modal{background:var(--panel);border-radius:14px;padding:24px;width:520px;max-width:100%;
+    max-height:88vh;overflow-y:auto;box-shadow:0 20px 40px rgba(16,24,40,.2)}
+  .modal h3{font-size:16px;font-weight:600;margin-bottom:6px}
+  .modal .m-sub{font-size:12.5px;color:var(--text-3);margin-bottom:18px}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:7px;font-weight:500}
+  .input,textarea.input{padding:9px 13px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-family:inherit;font-size:13.5px;
+    transition:.15s;width:100%}
+  .input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(254,44,85,.1)}
+  textarea.input{resize:vertical;min-height:80px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  select.input{cursor:pointer}
+
+  .empty{text-align:center;padding:48px 20px;color:var(--text-3);font-size:13.5px}
+  .empty-icon{font-size:34px;opacity:.3;margin-bottom:12px}
+  .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#1f2937;color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;
+    opacity:0;transition:.25s;z-index:200;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .two-col{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:20px}
+  .cov-bar{height:5px;border-radius:3px;background:var(--bg);overflow:hidden;width:60px;display:inline-block;vertical-align:middle}
+  .cov-fill{height:100%;border-radius:3px}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">抖</div>
+    <div>
+      <div class="brand-txt">运营工作台</div>
+      <div class="brand-sub" id="sb-account">加载中…</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-page="overview"><span class="ico">◫</span>总览</div>
+    <div class="nav-item" data-page="leads"><span class="ico">◆</span>线索池<span class="badge" id="nav-leads-badge" style="display:none">0</span></div>
+    <div class="nav-item" data-page="customers"><span class="ico">☰</span>客户档案</div>
+    <div class="nav-item" data-page="works"><span class="ico">▤</span>作品库</div>
+    <div class="nav-item" data-page="publish"><span class="ico">↑</span>发布台</div>
+    <div class="nav-item" data-page="recon"><span class="ico">◎</span>同行侦察</div>
+    <div class="nav-item" data-page="templates"><span class="ico">✎</span>话术库</div>
+    <div class="nav-item" data-page="avatar"><span class="ico">◐</span>AI 分身</div>
+  </nav>
+  <div class="nav-sep"></div>
+  <nav class="nav">
+    <div class="nav-item" data-page="collect"><span class="ico">↻</span>采集记录</div>
+    <div class="nav-item" data-page="settings"><span class="ico">⚙</span>设置</div>
+  </nav>
+  <div class="sidebar-foot">
+    本地 SQLite · 不上云<br>
+    <span id="sb-lastrun">未采集</span>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="acct">
+      <div class="avatar" id="acct-avatar">抖</div>
+      <div>
+        <div class="acct-name" id="acct-name">加载中…</div>
+        <div class="acct-meta" id="acct-meta">正在连接</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <select class="input" id="acct-switch" style="width:auto;padding:5px 10px;font-size:12.5px"
+              onchange="switchAccount(this.value)" title="切换账号">
+        <option>加载中…</option>
+      </select>
+      <div class="token-pill" id="token-pill"><span class="dot"></span><span id="token-text">检查中…</span></div>
+      <button class="btn" onclick="reLogin()">重新登录</button>
+      <button class="btn btn-primary" id="btn-collect" onclick="doCollect()">立即采集</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ========== 总览 ========== -->
+    <div class="page active" id="page-overview">
+      <div class="ph">
+        <h1>今日经营概览</h1>
+        <div class="sub" id="ov-sub">加载中…</div>
+      </div>
+
+      <div class="kpi-row" id="ov-kpi"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-h"><div class="card-t">高优先级待处理 <span class="hint">按成交价值排序</span></div>
+            <div class="kpi-cta" data-goto="leads">查看全部 →</div></div>
+          <div id="ov-top-leads"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">线索构成</div></div>
+          <div id="ov-bars"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">作品表现 <span class="hint">仅公开作品</span></div>
+          <div class="kpi-cta" data-goto="works">查看全部 →</div></div>
+        <div id="ov-awemes"></div>
+      </div>
+      <div class="info-box" style="margin-top:16px">
+        <strong>数据覆盖说明：</strong><span id="ov-coverage-note">加载中…</span>
+      </div>
+    </div>
+
+    <!-- ========== 线索池 ========== -->
+    <div class="page" id="page-leads">
+      <div class="ph">
+        <h1>线索池</h1>
+        <div class="sub" id="leads-sub">加载中…</div>
+      </div>
+      <div class="chip-row" id="leads-cat-chips"></div>
+      <div class="chip-row" id="leads-status-chips"></div>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <input class="input" id="leads-search" placeholder="搜索昵称或内容…" style="flex:1;max-width:320px"
+               oninput="debounceLoadLeads()">
+        <button class="btn" onclick="openAddCustomer()">+ 手动录入线索</button>
+      </div>
+      <div id="leads-list"></div>
+    </div>
+
+    <!-- ========== 客户档案 ========== -->
+    <div class="page" id="page-customers">
+      <div class="ph">
+        <h1>客户档案</h1>
+        <div class="sub">完整客户管理 · 可记联系方式、跟进历史、报价记录</div>
+      </div>
+      <div class="guard">
+        <strong>私信线索在这里手动录入。</strong>接口读不到私信，但你的私信客户同样重要。点右上「+ 手动录入线索」把私信客户建进来，后续跟进就不会漏。
+      </div>
+      <div style="margin-bottom:14px">
+        <button class="btn btn-primary" onclick="openAddCustomer()">+ 手动录入线索</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="customers-table"></div>
+      </div>
+    </div>
+
+    <!-- ========== 作品库 ========== -->
+    <div class="page" id="page-works">
+      <div class="ph">
+        <h1>作品库</h1>
+        <div class="sub" id="works-sub">加载中…</div>
+      </div>
+      <div class="info-box">
+        <strong>为什么只有几条？</strong>抖音接口只返回<strong>公开作品</strong>。你的账号资料显示 141 条，但其中大部分是隐藏作品，接口拿不到。
+        这是平台限制，不是工作台的问题。隐藏作品的评论线索同样无法采集。
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="works-table"></div>
+      </div>
+    </div>
+
+    <!-- ========== 发布台 ========== -->
+    <div class="page" id="page-publish">
+      <div class="ph">
+        <h1>发布台</h1>
+        <div class="sub" id="publish-sub">日更节奏 · 视频 → 文案 → 封面 → 核对 → 发布</div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="field">
+            <label>视频文件路径（本机绝对路径）</label>
+            <input class="input" id="pub-path" placeholder="/path/to/your/video.mp4">
+          </div>
+          <div class="field">
+            <label>标题文案（最多 1000 字）</label>
+            <input class="input" id="pub-title" placeholder="蓝莓新货到仓，果径 18mm+，一件代发支持 #蓝莓 #水果供应链">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="field">
+              <label>可见范围</label>
+              <select class="input" id="pub-privacy">
+                <option value="0">公开</option>
+                <option value="1">仅自己可见</option>
+                <option value="2">好友可见</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>封面（视频第几秒）</label>
+              <input class="input" id="pub-cover" value="2.3" placeholder="2.3">
+            </div>
+          </div>
+          <div class="warn-box">
+            <span style="font-size:15px">⚠</span>
+            <div><strong>发布是对外动作。</strong>点击后会先弹出完整方案供你核对，核对确认后才真正上传。<strong>不做一键直发。</strong></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" style="flex:1;padding:11px" onclick="preparePublish()">核对方案并发布</button>
+            <button class="btn" style="padding:11px 20px" onclick="saveDraft()">存为草稿</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-t" style="margin-bottom:14px">日更节奏</div>
+          <div id="publish-schedule"></div>
+          <div class="note">
+            接口不支持定时发布。这里是**发布计划记录**，帮你盯日更节奏，不是自动定时。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 同行侦察 ========== -->
+    <div class="page" id="page-recon">
+      <div class="ph">
+        <h1>同行侦察</h1>
+        <div class="sub">看同行在卖什么、怎么起标题、什么价位</div>
+      </div>
+
+      <div class="info-box">
+        <strong>这页用来干什么：</strong>按<strong>点赞排序</strong>看同行真正跑量的内容，
+        从标题里扒出<strong>规格、价格、卖点、起批量</strong>。每条都能点开原视频看。
+      </div>
+
+      <div class="chip-row" id="recon-tabs">
+        <button class="chip on" onclick="switchReconTab('search')">关键词搜索</button>
+        <button class="chip" onclick="switchReconTab('peers')">我的评论区同行</button>
+      </div>
+
+      <div id="recon-search-panel">
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <input class="input" id="recon-kw" placeholder="如：蓝莓一件代发 / 水果供应链 / 脐橙批发"
+                 style="flex:1" onkeydown="if(event.key==='Enter')doRecon()">
+          <button class="btn btn-primary" style="padding:0 24px" onclick="doRecon()">搜索</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip on" data-sort="digg" onclick="setReconSort('digg',this)">按点赞</button>
+          <button class="chip" data-sort="new" onclick="setReconSort('new',this)">最新发布</button>
+          <button class="chip" data-sort="rel" onclick="setReconSort('rel',this)">按相关</button>
+          <span style="width:1px;height:18px;background:var(--line);margin:0 4px"></span>
+          <button class="chip on" data-period="" onclick="setReconPeriod('',this)">不限时间</button>
+          <button class="chip" data-period="7" onclick="setReconPeriod('7',this)">近 7 天</button>
+          <button class="chip" data-period="180" onclick="setReconPeriod('180',this)">近半年</button>
+        </div>
+        <div id="recon-result" style="margin-top:16px"></div>
+      </div>
+
+      <div id="recon-peers-panel" style="display:none">
+        <div class="info-box">
+          <strong>这是真的竞品情报。</strong>能识别出的，是在<strong>你评论区</strong>出现过、且昵称/抖音号看得出是同行的人。
+          比搜索出来的一堆陌生账号精准得多——他们已经在看你的内容了。
+        </div>
+        <div id="recon-peers"></div>
+      </div>
+    </div>
+
+    <!-- ========== 话术库 ========== -->
+    <div class="page" id="page-templates">
+      <div class="ph">
+        <h1>话术库</h1>
+        <div class="sub">按线索类型分组的话术，一键复制到评论区或私信</div>
+      </div>
+      <div class="guard">
+        <strong>为什么需要统一话术：</strong>在评论区公开报价等于自杀。所有询价都引导到私信，
+        用固定话术保证不跑偏、不漏关键信息。
+      </div>
+      <div id="templates-body"></div>
+    </div>
+
+    <!-- ========== AI 分身 ========== -->
+    <div class="page" id="page-avatar">
+      <div class="ph">
+        <h1>AI 分身</h1>
+        <div class="sub" id="avatar-sub">加载中…</div>
+      </div>
+      <div class="guard">
+        <strong>先想清楚再用。</strong>分身只能在用户主动找你时被动回复，<strong>不能主动发消息</strong>。
+        它接的是"自动应答"，不是"主动营销"。
+      </div>
+      <div class="card">
+        <div class="card-t" style="margin-bottom:16px">当前状态</div>
+        <div id="avatar-status">查询中…</div>
+      </div>
+    </div>
+
+    <!-- ========== 采集记录 ========== -->
+    <div class="page" id="page-collect">
+      <div class="ph">
+        <h1>采集记录</h1>
+        <div class="sub">每采集一次，攒一天的快照</div>
+      </div>
+      <div class="guard">
+        <strong>为什么必须存本地：</strong>抖音接口不提供历史数据。今天不存，明天就永远补不回来。
+      </div>
+      <div id="collect-body"></div>
+    </div>
+
+    <!-- ========== 设置 ========== -->
+    <div class="page" id="page-settings">
+      <div class="ph"><h1>设置</h1></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-t" style="margin-bottom:14px">线索分类规则</div>
+          <div style="font-size:13px;color:var(--text-2);line-height:2.1">
+            本地关键词表，随时可改，不影响抖音侧任何数据。<br>
+            改完 <code>classify.py</code> 后重跑 <code>python3 build_leads.py</code> 即可重新分类。<br><br>
+            <span class="cat cat-price">💰 询价</span> 什么价格 / 多少钱 / 怎么卖 / 报价…<br>
+            <span class="cat cat-coop">🤝 合作</span> 怎么合作 / 代理 / 拿货 / 供应链 / 资方…<br>
+            <span class="cat cat-ship">📦 发货</span> 发货 / 多久到 / 冷链 / 运费…<br>
+            <span class="cat cat-ask">❓ 咨询</span> 怎么 / 哪里 / 有没有 / 现货…<br>
+            <span class="cat cat-noise">🚫 噪声</span> 纯表情 / 纯符号
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-t" style="margin-bottom:14px">操作</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <button class="btn" onclick="doCollect()">立即采集一次</button>
+            <button class="btn" onclick="rebuildLeads()">重新生成线索（改规则后用）</button>
+            <button class="btn" onclick="refreshAll()">刷新全部数据</button>
+          </div>
+          <div class="note">数据库位置：<code>data/douyin.db</code></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- 通用模态 -->
+<div class="modal-mask" id="modal-mask">
+  <div class="modal" id="modal-box"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 工具 ====================
+const $ = s => document.querySelector(s);
+const esc = s => (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function post(path, body){
+  return api(path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+}
+
+const CAT_NAME = {price:'询价', coop:'合作', ship:'发货', ask:'咨询', like:'互动', noise:'噪声'};
+const CAT_ICON = {price:'¥', coop:'⇄', ship:'⊞', ask:'?', like:'♡', noise:'—'};
+const ST_NAME = {new:'未处理', contacted:'已联系', quoted:'已报价', won:'已成交', lost:'已流失', ignored:'已忽略'};
+
+function fmtDate(s){
+  if(!s) return '—';
+  return String(s).slice(0,10);
+}
+function fmtDT(s){
+  if(!s) return '—';
+  return String(s).slice(0,16).replace('T',' ');
+}
+function num(n){
+  if(n==null) return '—';
+  return Number(n).toLocaleString('zh-CN');
+}
+
+// ==================== 导航 ====================
+function go(page){
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.toggle('active', i.dataset.page===page));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page));
+  $('.content').scrollTop = 0;
+  const map = {
+    overview: 'loadOverview', leads: 'loadLeads', customers: 'loadCustomers',
+    works: 'loadWorks', publish: 'loadPublish', collect: 'loadCollect',
+    avatar: 'loadAvatar', recon: 'loadStoredRecon', templates: 'loadTemplates'
+  };
+  const fn = window[map[page]];
+  if(typeof fn === 'function') fn();
+}
+document.querySelectorAll('.nav-item').forEach(i=>i.addEventListener('click',()=>go(i.dataset.page)));
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-goto]');
+  if(g) go(g.dataset.goto);
+});
+
+// ==================== 总览 ====================
+async function loadOverview(){
+  try{
+    const d = await api('/api/overview');
+    const acc = d.account || {};
+    $('#sb-account').textContent = (acc.nickname||'未登录') + ' · ' + (acc.follower_count?num(acc.follower_count)+' 粉':'');
+    $('#acct-name').textContent = acc.nickname || '未登录';
+    $('#acct-avatar').textContent = (acc.nickname||'抖').slice(0,2);
+    $('#acct-meta').textContent = acc.follower_count
+      ? `${num(acc.follower_count)} 粉丝 · ${num(acc.following_count)} 关注`
+      : '未获取到账号信息';
+    $('#ov-sub').textContent = acc.captured_at
+      ? `数据截至 ${fmtDT(acc.captured_at)} · 公开作品 ${d.content.aweme_count} 条（账号显示 ${num(d.content.reported_aweme_count)} 条）`
+      : '尚未采集';
+
+    // KPI
+    const L = d.leads;
+    $('#ov-kpi').innerHTML = `
+      <div class="kpi primary">
+        <div class="kpi-label">待处理线索</div>
+        <div class="kpi-val">${L.pending}</div>
+        <div class="kpi-sub">有效商机 ${L.actionable} 条 · 已成交 ${L.won} 条</div>
+        <div class="kpi-cta" data-goto="leads">去处理 →</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">粉丝数</div>
+        <div class="kpi-val">${num(acc.follower_count)}</div>
+        <div class="kpi-sub">累计获赞 ${num(acc.total_favorited)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">评论线索</div>
+        <div class="kpi-val">${L.total}</div>
+        <div class="kpi-sub">来自 ${d.content.comment_count} 条评论</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">作品数</div>
+        <div class="kpi-val">${d.content.aweme_count}</div>
+        <div class="kpi-sub">账号显示 ${num(d.content.reported_aweme_count)}（含隐藏）</div>
+      </div>`;
+    bindGoto();
+
+    // 高优先级线索
+    if(!d.top_leads.length){
+      $('#ov-top-leads').innerHTML = `<div class="empty"><div class="empty-icon">○</div>还没有线索，先点右上「立即采集」</div>`;
+    } else {
+      $('#ov-top-leads').innerHTML = d.top_leads.map(l=>`
+        <div class="lead ${l.priority>=90?'priority':''}" style="padding:12px 14px;margin-bottom:8px">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-${l.category}">${CAT_ICON[l.category]||''} ${CAT_NAME[l.category]||l.category}</span>
+              <span class="lead-user">${esc(l.display_name)}</span>
+            </div>
+            <div class="lead-text" style="font-size:13px;margin-bottom:4px">${esc(l.raw_text)}</div>
+            <div class="lead-src" style="font-size:11.5px">${esc((l.aweme_title||'').slice(0,26))}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    // 构成条
+    const cats = Object.entries(L.by_category).sort((a,b)=>b[1]-a[1]);
+    const colors = {price:'var(--money)',coop:'var(--green)',ship:'var(--blue)',ask:'#9aa4b0',like:'#0e7b96',noise:'#d5dae0'};
+    const maxv = Math.max(...cats.map(c=>c[1]), 1);
+    $('#ov-bars').innerHTML = cats.length ? cats.map(([k,v])=>`
+      <div class="bar-row">
+        <div class="bar-head"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${colors[k]||'#ccc'};margin-right:7px"></i>${CAT_NAME[k]||k}</span><span class="v" style="color:${colors[k]||'#666'}">${v}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${v/maxv*100}%;background:${colors[k]||'#ccc'}"></div></div>
+      </div>`).join('') : `<div class="empty" style="padding:20px">暂无数据</div>`;
+
+    // 覆盖率说明
+    const cov = d.coverage;
+    $('#ov-coverage-note').textContent = cov.avg_pct!=null
+      ? `评论平均采集覆盖率 ${cov.avg_pct}%（${cov.checked} 个作品已核对）。覆盖率不足 100% 的原因：接口只返回部分评论，或该作品含隐藏/已删除评论。`
+      : '尚未核对覆盖率';
+
+    // 作品表
+    loadOverviewAwemes();
+  }catch(e){
+    console.error(e);
+    toast('加载总览失败: '+e.message);
+  }
+}
+function bindGoto(){
+  document.querySelectorAll('[data-goto]').forEach(g=>{
+    if(g.dataset.bound) return;
+    g.dataset.bound = '1';
+    g.addEventListener('click', ()=>go(g.dataset.goto));
+  });
+}
+async function loadOverviewAwemes(){
+  try{
+    const d = await api('/api/awemes');
+    const list = d.awemes.slice(0,6);
+    if(!list.length){
+      $('#ov-awemes').innerHTML = `<div class="empty"><div class="empty-icon">▤</div>还没有作品数据</div>`;
+      return;
+    }
+    $('#ov-awemes').innerHTML = `<table>
+      <thead><tr><th>作品</th><th class="num">赞</th><th class="num">评论</th><th class="num">收藏</th><th class="num">转发</th><th class="num">线索</th><th>发布</th></tr></thead>
+      <tbody>${list.map(a=>`
+        <tr>
+          <td><div style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.title || a.description || '(无标题)')}</div></td>
+          <td class="num">${a.digg??0}</td>
+          <td class="num ${a.comment>0?'hot':''}">${a.comment??0}</td>
+          <td class="num">${a.collect??0}</td>
+          <td class="num">${a.share??0}</td>
+          <td class="num ${a.lead_count>0?'hot':''}">${a.lead_count??0}</td>
+          <td style="color:var(--text-3);white-space:nowrap">${fmtDate(a.create_time)}</td>
+        </tr>`).join('')}</tbody></table>`;
+  }catch(e){ console.error(e); }
+}
+
+// ==================== 线索池 ====================
+let leadFilters = {category:'all', status:'new', q:''};
+let debounceTimer;
+function debounceLoadLeads(){
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(()=>{
+    leadFilters.q = $('#leads-search').value.trim();
+    loadLeads();
+  }, 350);
+}
+
+async function loadLeads(){
+  try{
+    const qs = new URLSearchParams({
+      category: leadFilters.category,
+      status: leadFilters.status,
+      q: leadFilters.q
+    });
+    const d = await api('/api/leads?'+qs);
+    const L = d.leads;
+
+    $('#leads-sub').textContent = `共 ${Object.values(d.counts).reduce((a,b)=>a+b,0)} 条线索 · 当前筛选 ${L.length} 条`;
+
+    // 分类 chips
+    const totalAll = Object.values(d.counts).reduce((a,b)=>a+b,0);
+    $('#leads-cat-chips').innerHTML =
+      `<button class="chip ${leadFilters.category==='all'?'on':''}" onclick="setLeadFilter('category','all')">全部 <span class="cnt">${totalAll}</span></button>` +
+      Object.entries(d.counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+        `<button class="chip ${leadFilters.category===k?'on':''}" onclick="setLeadFilter('category','${k}')">${CAT_ICON[k]||''} ${CAT_NAME[k]||k} <span class="cnt">${v}</span></button>`
+      ).join('');
+
+    // 状态 chips
+    $('#leads-status-chips').innerHTML =
+      `<button class="chip ${leadFilters.status==='all'?'on':''}" onclick="setLeadFilter('status','all')">全部状态</button>` +
+      Object.entries(ST_NAME).map(([k,v])=>{
+        const c = d.status_counts[k]||0;
+        return `<button class="chip ${leadFilters.status===k?'on':''}" onclick="setLeadFilter('status','${k}')">${v} <span class="cnt">${c}</span></button>`;
+      }).join('');
+
+    // 列表
+    if(!L.length){
+      $('#leads-list').innerHTML = `<div class="empty"><div class="empty-icon">○</div>没有符合条件的线索</div>`;
+      return;
+    }
+    $('#leads-list').innerHTML = L.map(l=>`
+      <div class="lead ${l.priority>=90?'priority':''} ${l.status==='won'?'won':''}">
+        <div class="lead-body">
+          <div class="lead-head">
+            <span class="cat cat-${l.category}">${CAT_ICON[l.category]||''} ${CAT_NAME[l.category]||l.category}</span>
+            <span class="lead-user" style="cursor:pointer" onclick="openCustomer(${l.customer_id})">${esc(l.display_name||'未知')}</span>
+            <span class="status-pill st-${l.status}">${ST_NAME[l.status]||l.status}</span>
+            ${l.priority>=90?'<span class="status-pill" style="color:var(--money);border-color:#f5e0ab;background:var(--money-soft)">高优先</span>':''}
+            ${l.quoted_price?`<span class="status-pill">报价 ${esc(l.quoted_price)}</span>`:''}
+          </div>
+          <div class="lead-text">${esc(l.raw_text)}</div>
+          <div class="lead-src">
+            <span>来自《${esc((l.aweme_title||'未知作品').slice(0,24))}》</span>
+            <span style="opacity:.4">·</span>
+            <span title="评论发表时间">${fmtDT(l.comment_time || l.created_at)}</span>
+          </div>
+        </div>
+        <div class="lead-actions">
+          ${l.status==='new'?`<button class="mini-btn" onclick="setLeadStatus(${l.id},'contacted')">已联系</button>`:''}
+          ${['new','contacted'].includes(l.status)?`<button class="mini-btn" onclick="quoteLead(${l.id})">记录报价</button>`:''}
+          ${['quoted','contacted','new'].includes(l.status)?`<button class="mini-btn ok" onclick="setLeadStatus(${l.id},'won')">成交</button>`:''}
+          ${l.status==='new'?`<button class="mini-btn" onclick="setLeadStatus(${l.id},'ignored')">忽略</button>`:''}
+          <button class="mini-btn primary" onclick="openCustomer(${l.customer_id})">客户档案</button>
+        </div>
+      </div>`).join('');
+  }catch(e){
+    console.error(e);
+    toast('加载线索失败: '+e.message);
+  }
+}
+function setLeadFilter(k, v){
+  leadFilters[k] = v;
+  loadLeads();
+}
+async function setLeadStatus(id, status){
+  try{
+    await post('/api/lead/update', {id, status});
+    toast('已更新为「'+(ST_NAME[status]||status)+'」');
+    loadLeads();
+    loadOverview();
+  }catch(e){ toast('更新失败: '+e.message); }
+}
+function quoteLead(id){
+  showModal(`
+    <h3>记录报价</h3>
+    <div class="m-sub">记下报出去的价格，方便后续追溯</div>
+    <div class="field"><label>报价内容</label>
+      <input class="input" id="m-price" placeholder="例如：18mm+ 一件代发 32元/箱"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitQuote(${id})">保存并标记已报价</button>
+    </div>`);
+}
+async function submitQuote(id){
+  const price = $('#m-price').value.trim();
+  if(!price) return toast('请填写报价内容');
+  try{
+    await post('/api/lead/update', {id, status:'quoted', quoted_price:price});
+    closeModal();
+    toast('已记录报价');
+    loadLeads(); loadOverview();
+  }catch(e){ toast('失败: '+e.message); }
+}
+
+// ==================== 客户档案 ====================
+async function loadCustomers(){
+  try{
+    const d = await api('/api/customers');
+    if(!d.customers.length){
+      $('#customers-table').innerHTML = `<div class="empty"><div class="empty-icon">☰</div>还没有客户记录<br><br><button class="btn btn-primary" onclick="openAddCustomer()">+ 手动录入第一个客户</button></div>`;
+      return;
+    }
+    $('#customers-table').innerHTML = `<table>
+      <thead><tr><th style="padding-left:20px">客户</th><th>来源</th><th>联系方式</th><th>城市</th>
+        <th class="num">线索</th><th class="num">跟进</th><th>最近跟进</th><th style="padding-right:20px"></th></tr></thead>
+      <tbody>${d.customers.map(c=>`
+        <tr>
+          <td style="padding-left:20px">
+            <div style="font-weight:600">${esc(c.display_name)}</div>
+            ${c.unique_id?`<div style="font-size:11.5px;color:var(--text-3)">抖音号 ${esc(c.unique_id)}</div>`:''}
+          </td>
+          <td><span class="status-pill">${c.source==='comment'?'评论区':'私信/手动'}</span></td>
+          <td style="font-size:12.5px;color:var(--text-2)">
+            ${c.phone?'📱 '+esc(c.phone)+'<br>':''}${c.wechat?'💬 '+esc(c.wechat):''}
+            ${!c.phone&&!c.wechat?'<span style="color:var(--text-3)">未填</span>':''}
+          </td>
+          <td style="font-size:12.5px;color:var(--text-2)">${esc(c.city)||'—'}</td>
+          <td class="num">${c.lead_count}</td>
+          <td class="num">${c.follow_count}</td>
+          <td style="font-size:12px;color:var(--text-3)">${fmtDT(c.last_follow||c.last_contact)}</td>
+          <td style="padding-right:20px;text-align:right">
+            <button class="mini-btn primary" onclick="openCustomer(${c.id})">打开档案</button>
+          </td>
+        </tr>`).join('')}</tbody></table>`;
+  }catch(e){ toast('加载客户失败: '+e.message); }
+}
+
+async function openCustomer(id){
+  if(!id){ toast('该线索还没有关联客户'); return; }
+  try{
+    const d = await api('/api/customer?id='+id);
+    if(d.error){ toast('客户不存在'); return; }
+    const c = d.customer;
+    const leads = d.leads || [];
+    const fus = d.follow_ups || [];
+    showModal(`
+      <h3>${esc(c.display_name)}</h3>
+      <div class="m-sub">${c.source==='comment'?'来自评论区':'手动录入'} · 首次接触 ${fmtDT(c.first_contact)}</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>电话</label><input class="input" id="c-phone" value="${esc(c.phone)}" placeholder="未填写"></div>
+        <div class="field"><label>微信</label><input class="input" id="c-wechat" value="${esc(c.wechat)}" placeholder="未填写"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>城市</label><input class="input" id="c-city" value="${esc(c.city)}" placeholder="未填写"></div>
+        <div class="field"><label>抖音号</label><input class="input" id="c-uid" value="${esc(c.unique_id)}" placeholder="未填写"></div>
+      </div>
+      <div class="field"><label>备注</label><textarea class="input" id="c-notes" placeholder="客户需求、偏好、注意事项…">${esc(c.notes)}</textarea></div>
+
+      <div style="margin:18px 0 10px;font-weight:600;font-size:13.5px">关联线索（${leads.length}）</div>
+      ${leads.length?leads.map(l=>`
+        <div style="padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;font-size:12.5px">
+          <span class="cat cat-${l.category}" style="margin-right:6px">${CAT_NAME[l.category]||l.category}</span>
+          <span class="status-pill st-${l.status}" style="margin-right:6px">${ST_NAME[l.status]||l.status}</span>
+          ${esc(l.raw_text)}
+          ${l.quoted_price?`<div style="color:var(--money);font-size:11.5px;margin-top:4px">报价：${esc(l.quoted_price)}</div>`:''}
+        </div>`).join(''):'<div style="color:var(--text-3);font-size:12.5px">无</div>'}
+
+      <div style="margin:18px 0 10px;font-weight:600;font-size:13.5px">跟进历史（${fus.length}）</div>
+      ${fus.length?`<div style="max-height:160px;overflow-y:auto">${fus.map(f=>`
+        <div style="padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px">
+          <span style="color:var(--text-3);font-size:11.5px">${fmtDT(f.created_at)}</span>
+          <span style="margin-left:8px">${esc(f.content)}</span>
+        </div>`).join('')}</div>`:'<div style="color:var(--text-3);font-size:12.5px">暂无跟进记录</div>'}
+
+      <div class="field" style="margin-top:16px"><label>添加跟进记录</label>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="c-follow" placeholder="例如：已加微信，发了报价表" style="flex:1">
+          <button class="btn" onclick="addFollowUp(${c.id})">记录</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()">关闭</button>
+        <button class="btn btn-primary" onclick="saveCustomer(${c.id})">保存客户信息</button>
+      </div>`);
+  }catch(e){ toast('打开失败: '+e.message); }
+}
+
+async function saveCustomer(id){
+  try{
+    await post('/api/customer/update', {
+      id,
+      phone: $('#c-phone').value.trim(),
+      wechat: $('#c-wechat').value.trim(),
+      city: $('#c-city').value.trim(),
+      unique_id: $('#c-uid').value.trim(),
+      notes: $('#c-notes').value.trim()
+    });
+    toast('已保存');
+    closeModal();
+    loadCustomers();
+  }catch(e){ toast('保存失败: '+e.message); }
+}
+async function addFollowUp(cid){
+  const content = $('#c-follow').value.trim();
+  if(!content) return toast('请填写内容');
+  try{
+    await post('/api/followup/add', {customer_id:cid, content, action:'note'});
+    toast('已记录');
+    openCustomer(cid);
+  }catch(e){ toast('失败: '+e.message); }
+}
+
+function openAddCustomer(){
+  showModal(`
+    <h3>手动录入线索</h3>
+    <div class="m-sub">私信里来的客户、线下认识的客户，都记在这里</div>
+    <div class="field"><label>客户昵称 *</label><input class="input" id="n-name" placeholder="例如：广州鲜果王"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>电话</label><input class="input" id="n-phone" placeholder="选填"></div>
+      <div class="field"><label>微信</label><input class="input" id="n-wechat" placeholder="选填"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>城市</label><input class="input" id="n-city" placeholder="选填"></div>
+      <div class="field"><label>来源</label>
+        <select class="input" id="n-source">
+          <option value="im">私信</option>
+          <option value="comment">评论区</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>需求备注</label><textarea class="input" id="n-notes" placeholder="要什么货、要多少、什么价位…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitCustomer()">创建</button>
+    </div>`);
+}
+async function submitCustomer(){
+  const name = $('#n-name').value.trim();
+  if(!name) return toast('请填写客户昵称');
+  try{
+    await post('/api/customer/create', {
+      display_name: name,
+      phone: $('#n-phone').value.trim() || null,
+      wechat: $('#n-wechat').value.trim() || null,
+      city: $('#n-city').value.trim() || null,
+      source: $('#n-source').value,
+      notes: $('#n-notes').value.trim() || null
+    });
+    closeModal();
+    toast('客户已创建');
+    loadCustomers();
+  }catch(e){ toast('创建失败: '+e.message); }
+}
+
+// ==================== 作品库 ====================
+async function loadWorks(){
+  try{
+    const d = await api('/api/awemes');
+    $('#works-sub').textContent = `${d.awemes.length} 条公开作品`;
+    if(!d.awemes.length){
+      $('#works-table').innerHTML = `<div class="empty"><div class="empty-icon">▤</div>还没有作品数据，先采集一次</div>`;
+      return;
+    }
+    $('#works-table').innerHTML = `<table>
+      <thead><tr><th style="padding-left:20px">作品</th><th class="num">赞</th><th class="num">评论</th>
+        <th class="num">收藏</th><th class="num">转发</th><th class="num">互动合计</th>
+        <th class="num">线索</th><th>评论覆盖</th><th style="padding-right:20px">发布</th></tr></thead>
+      <tbody>${d.awemes.map(a=>{
+        const cov = a.coverage_pct;
+        const covColor = cov==null?'var(--text-3)':(cov>=90?'var(--green)':(cov>=50?'var(--money)':'var(--brand)'));
+        return `<tr>
+          <td style="padding-left:20px"><div style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.title||a.description||'(无标题)')}</div></td>
+          <td class="num">${a.digg??0}</td>
+          <td class="num ${a.comment>0?'hot':''}">${a.comment??0}</td>
+          <td class="num">${a.collect??0}</td>
+          <td class="num">${a.share??0}</td>
+          <td class="num strong">${a.engagement??0}</td>
+          <td class="num ${a.lead_count>0?'hot':''}">${a.lead_count??0}</td>
+          <td>${cov==null?'<span style="color:var(--text-3);font-size:12px">未核对</span>':
+            `<span style="font-size:12px;color:${covColor};font-weight:600">${cov.toFixed(0)}%</span>
+             <span class="cov-bar" style="margin-left:5px"><span class="cov-fill" style="width:${Math.min(cov,100)}%;background:${covColor};display:block"></span></span>
+             <span style="font-size:11px;color:var(--text-3)"> ${a.collected_comments}/${a.reported_total}</span>`}</td>
+          <td style="color:var(--text-3);white-space:nowrap;padding-right:20px">${fmtDate(a.create_time)}</td>
+        </tr>`;}).join('')}</tbody></table>`;
+  }catch(e){ toast('加载作品失败: '+e.message); }
+}
+
+// ==================== 发布 ====================
+async function loadPublish(){
+  try{
+    const d = await api('/api/publish');
+    const s = d.schedule || [];
+    $('#publish-schedule').innerHTML = s.length
+      ? s.slice(0,10).map(x=>`
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px">
+          <span>${x.plan_date}</span>
+          <span style="color:${x.published>=x.planned?'var(--green)':'var(--text-3)'}">${x.published}/${x.planned} 条</span>
+        </div>`).join('')
+      : `<div style="color:var(--text-3);font-size:12.5px">还没有发布记录</div>`;
+  }catch(e){ console.error(e); }
+}
+let pendingPublish = null;
+function preparePublish(){
+  const path = $('#pub-path').value.trim();
+  const title = $('#pub-title').value.trim();
+  if(!path) return toast('请填写视频文件路径');
+  if(!title) return toast('请填写标题');
+  const privacyText = {'0':'公开','1':'仅自己可见','2':'好友可见'}[$('#pub-privacy').value];
+
+  pendingPublish = {
+    path, title,
+    privacy: parseInt($('#pub-privacy').value),
+    cover: parseFloat($('#pub-cover').value) || 0
+  };
+
+  showModal(`
+    <h3>核对发布方案</h3>
+    <div class="m-sub">请仔细核对以下内容，确认后才会真正上传并发布</div>
+    <div style="background:var(--bg);border-radius:9px;padding:16px;font-size:13px;line-height:2">
+      <div><strong>文件：</strong>${esc(path)}</div>
+      <div><strong>标题：</strong>${esc(title)}</div>
+      <div><strong>可见范围：</strong>${privacyText}</div>
+      <div><strong>封面：</strong>视频第 ${pendingPublish.cover} 秒</div>
+    </div>
+    <div class="warn-box" style="margin-top:16px">
+      <span style="font-size:15px">⚠</span>
+      <div>这会把视频真正发布到你的抖音账号 <strong>${esc(window._acctName||"当前账号")}</strong>，发布后可在抖音里看到。
+      确认无误请点「确认发布」。</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmPublish()">确认发布</button>
+    </div>`);
+}
+async function confirmPublish(){
+  if(!pendingPublish) return;
+  closeModal();
+  toast('开始上传视频，请稍候…');
+  try{
+    const r = await post('/api/publish/do', {
+      path: pendingPublish.path,
+      title: pendingPublish.title,
+      privacy: pendingPublish.privacy,
+      cover: pendingPublish.cover,
+      confirm: true
+    });
+    if(r.error){
+      showModal(`<h3>发布失败</h3>
+        <div class="m-sub">已保留中间结果，未重复上传</div>
+        <div style="background:var(--brand-soft);border:1px solid #ffd6df;border-radius:9px;padding:14px;font-size:13px;color:#b3263f">${esc(r.error)}</div>
+        ${r.video_id?`<div class="note">已上传媒体 ID：<code>${esc(r.video_id)}</code><br>可凭此 ID 重试投稿，不用重新上传。</div>`:''}
+        <div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>`);
+      return;
+    }
+    showModal(`<h3>发布成功</h3>
+      <div class="m-sub">投稿已提交到抖音</div>
+      <div style="background:var(--green-soft);border:1px solid #c6e9d6;border-radius:9px;padding:14px;font-size:13px;color:var(--green)">
+        ${esc(r.message)}
+      </div>
+      <div class="note">提交成功不等于审核通过。请到抖音 App 里确认作品是否已正常显示。</div>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal();go('works')">查看作品库</button></div>`);
+    loadPublish();
+  }catch(e){
+    toast('发布失败: '+e.message);
+  }
+}
+
+async function saveDraft(){
+  toast('草稿功能待接入');
+}
+
+// ==================== 账号 ====================
+window._acctName = '';
+
+async function loadAccounts(){
+  try{
+    const d = await api('/api/accounts');
+    const sel = $('#acct-switch');
+    if(!d.accounts.length){ sel.innerHTML = '<option>无账号</option>'; return; }
+    sel.innerHTML = d.accounts.map(a=>{
+      const label = (a.nickname||'未命名') + (a.follower_count? ` (${a.follower_count})`:'');
+      return `<option value="${a.id}" ${a.is_active?'selected':''}>${esc(label)}</option>`;
+    }).join('');
+    const active = d.accounts.find(a=>a.is_active);
+    if(active) window._acctName = active.nickname || '';
+  }catch(e){ console.error('loadAccounts', e); }
+}
+
+async function switchAccount(id){
+  try{
+    const r = await post('/api/account/switch', {id: parseInt(id)});
+    if(r.ok){ toast('已切换账号'); refreshAll(); loadAccounts(); }
+    else toast('切换失败');
+  }catch(e){ toast('切换失败: '+e.message); }
+}
+
+// ==================== 话术库 ====================
+async function loadTemplates(){
+  try{
+    const d = await api('/api/templates');
+    const tpls = d.templates || {};
+    const names = d.category_names || {};
+    const cats = Object.keys(tpls);
+    if(!cats.length){
+      $('#templates-body').innerHTML = `<div class="empty">还没有话术，可在 config.json 里配置 reply_templates</div>`;
+      return;
+    }
+    $('#templates-body').innerHTML = cats.map(cat=>`
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h">
+          <div class="card-t">
+            <span class="cat cat-${cat}">${names[cat]||cat}</span>
+            <span class="hint">${tpls[cat].length} 条</span>
+          </div>
+        </div>
+        ${tpls[cat].map(t=>`
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line-soft)">
+            <div style="flex:1">
+              <div style="font-size:12px;color:var(--text-3);margin-bottom:5px">${esc(t.name)}</div>
+              <div style="font-size:13.5px;line-height:1.65">${esc(t.text)}</div>
+            </div>
+            <button class="mini-btn primary" onclick="copyTpl(this, ${JSON.stringify(t.text).replace(/"/g,'&quot;')})">复制</button>
+          </div>`).join('')}
+      </div>`).join('');
+  }catch(e){ toast('加载话术失败: '+e.message); }
+}
+
+function copyTpl(btn, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const old = btn.textContent;
+    btn.textContent = '已复制';
+    btn.classList.add('ok');
+    setTimeout(()=>{ btn.textContent = old; btn.classList.remove('ok'); }, 1500);
+  }).catch(()=>toast('复制失败，请手动选中'));
+}
+
+// ==================== 侦察 ====================
+let reconSort = 'digg';
+let reconPeriod = '';
+
+async function loadStoredRecon(){
+  try{
+    const d = await api('/api/recon/stored');
+    if(!d.total) return;
+    const kws = d.keywords;
+    if(!kws.length) return;
+    const kw = kws[0];
+    $('#recon-kw').value = kw;
+    const items = d.by_keyword[kw] || [];
+    if(items.length) renderReconTable(items, kw, true);
+  }catch(e){ console.error('loadStoredRecon 失败:', e); }
+}
+
+function renderReconTable(items, kw, fromCache){
+  const peers = items.filter(x=>x.is_peer === true).length;
+  const maxDigg = Math.max(...items.map(x=>x.digg||0), 1);
+  $('#recon-result').innerHTML = `
+    <div style="display:flex;gap:14px;margin-bottom:14px;font-size:12.5px;color:var(--text-3)">
+      ${fromCache?'<span style="color:var(--money)">上次搜索结果</span>':''}
+      <span>关键词「${esc(kw)}」</span>
+      <span>共 <strong style="color:var(--text)">${items.length}</strong> 条</span>
+      <span>其中同行 <strong style="color:var(--brand)">${peers}</strong> 条</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><table>
+      <thead><tr><th style="padding-left:20px">标题 / 话题</th><th class="num">点赞</th>
+        <th>作者</th><th>发布</th><th style="padding-right:20px;width:90px"></th></tr></thead>
+      <tbody>${items.map(x=>{
+        const title = x.title||'';
+        const tags = title.split(' ').filter(t=>t.startsWith('#'));
+        const clean = title.split('#')[0].trim();
+        const isPeer = x.is_peer === true;
+        const authorName = x.author_name || x.author || '';
+        const aid = x.aweme_id;
+        const url = 'https://www.douyin.com/video/'+aid;
+        return `<tr>
+          <td style="padding-left:20px"><div style="max-width:400px">
+            <div style="font-weight:500;margin-bottom:3px;line-height:1.45">${esc(clean||'(无标题)')}</div>
+            ${tags.length?`<div style="font-size:11px;color:var(--text-3)">${tags.slice(0,4).map(t=>esc(t)).join(' ')}</div>`:''}
+          </div></td>
+          <td class="num"><div style="font-weight:600">${x.digg||0}</div>
+            <div style="height:3px;width:44px;background:var(--bg);border-radius:2px;margin-top:4px;margin-left:auto">
+              <div style="height:100%;width:${Math.min((x.digg||0)/maxDigg*100,100)}%;background:var(--brand);border-radius:2px"></div>
+            </div></td>
+          <td>${isPeer?'<span class="cat cat-coop" style="font-size:10px;padding:1px 6px;margin-right:5px">同行</span>':''}
+            <span style="font-size:12.5px;color:var(--text-2)">${esc(authorName)}</span></td>
+          <td style="color:var(--text-3);white-space:nowrap;font-size:12px">${fmtDate(x.create_time)}</td>
+          <td style="padding-right:20px;text-align:right">
+            <a href="${url}" target="_blank" rel="noopener" class="mini-btn primary"
+               style="text-decoration:none;display:inline-block">打开 ↗</a></td>
+        </tr>`;}).join('')}</tbody></table></div>`;
+}
+
+function switchReconTab(tab){
+  document.querySelectorAll('#recon-tabs .chip').forEach(c=>c.classList.remove('on'));
+  event.target.classList.add('on');
+  $('#recon-search-panel').style.display = tab==='search' ? '' : 'none';
+  $('#recon-peers-panel').style.display = tab==='peers' ? '' : 'none';
+  if(tab==='peers') loadPeers();
+}
+function setReconSort(v, el){
+  reconSort = v;
+  el.parentElement.querySelectorAll('[data-sort]').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  if($('#recon-kw').value.trim()) doRecon();
+}
+function setReconPeriod(v, el){
+  reconPeriod = v;
+  el.parentElement.querySelectorAll('[data-period]').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  if($('#recon-kw').value.trim()) doRecon();
+}
+
+async function doRecon(){
+  const kw = $('#recon-kw').value.trim();
+  if(!kw) return toast('请输入关键词');
+  $('#recon-result').innerHTML = `<div class="empty"><div class="empty-icon">◎</div>搜索中，约需 10-20 秒…</div>`;
+  try{
+    const qs = new URLSearchParams({kw, sort: reconSort, period: reconPeriod});
+    const d = await api('/api/recon?'+qs);
+    if(d.error){ $('#recon-result').innerHTML = `<div class="empty">${esc(d.error)}</div>`; return; }
+    const items = d.results || [];
+    if(!items.length){ $('#recon-result').innerHTML = `<div class="empty">没有结果</div>`; return; }
+    renderReconTable(items, kw, false);
+    return;
+
+    const peers = items.filter(x=>x.is_peer).length;
+    const maxDigg = Math.max(...items.map(x=>x.digg), 1);
+
+    $('#recon-result').innerHTML = `
+      <div style="display:flex;gap:14px;margin-bottom:14px;font-size:12.5px;color:var(--text-3)">
+        <span>共 <strong style="color:var(--text)">${items.length}</strong> 条</span>
+        <span>其中同行 <strong style="color:var(--brand)">${peers}</strong> 条</span>
+        <span>最高赞 <strong style="color:var(--text)">${maxDigg}</strong></span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr>
+            <th style="padding-left:20px">标题 / 话题</th>
+            <th class="num">点赞</th>
+            <th>作者</th>
+            <th>发布</th>
+            <th style="padding-right:20px;width:90px"></th>
+          </tr></thead>
+          <tbody>${items.map(x=>`
+            <tr>
+              <td style="padding-left:20px">
+                <div style="max-width:400px">
+                  <div style="font-weight:500;margin-bottom:3px;line-height:1.45">${esc(x.title_clean||'(无标题)')}</div>
+                  ${x.tags.length?`<div style="font-size:11px;color:var(--text-3)">${x.tags.slice(0,4).map(t=>esc(t)).join(' ')}</div>`:''}
+                </div>
+              </td>
+              <td class="num">
+                <div style="font-weight:600">${x.digg}</div>
+                <div style="height:3px;width:44px;background:var(--bg);border-radius:2px;margin-top:4px;margin-left:auto">
+                  <div style="height:100%;width:${Math.min(x.digg/maxDigg*100,100)}%;background:var(--brand);border-radius:2px"></div>
+                </div>
+              </td>
+              <td>
+                ${x.is_peer?'<span class="cat cat-coop" style="font-size:10px;padding:1px 6px;margin-right:5px">同行</span>':''}
+                <span style="font-size:12.5px;color:var(--text-2)">${esc(x.author)}</span>
+              </td>
+              <td style="color:var(--text-3);white-space:nowrap;font-size:12px">${fmtDate(x.create_time)}</td>
+              <td style="padding-right:20px;text-align:right">
+                <a href="${x.url}" target="_blank" rel="noopener"
+                   class="mini-btn primary" style="text-decoration:none;display:inline-block">打开 ↗</a>
+              </td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+  }catch(e){
+    $('#recon-result').innerHTML = `<div class="empty">搜索失败：${esc(e.message)}</div>`;
+  }
+}
+
+async function loadPeers(){
+  $('#recon-peers').innerHTML = `<div class="empty"><div class="empty-icon">◎</div>识别中…</div>`;
+  try{
+    const d = await api('/api/peers');
+    const ps = (d.peers||[]).filter(p=>p.confidence==='high');
+    if(!ps.length){
+      $('#recon-peers').innerHTML = `<div class="empty">没识别出明显同行</div>`;
+      return;
+    }
+    $('#recon-peers').innerHTML = `<div class="card" style="padding:0;overflow:hidden"><table>
+      <thead><tr><th style="padding-left:20px">同行</th><th>抖音号</th><th>他在你评论区的留言</th>
+        <th>时间</th><th style="padding-right:20px"></th></tr></thead>
+      <tbody>${ps.map(p=>`<tr>
+        <td style="padding-left:20px;font-weight:600">${esc(p.nick_name)}</td>
+        <td style="font-size:12.5px;color:var(--text-2)">${esc(p.unique_id)||'—'}</td>
+        <td style="font-size:12.5px;color:var(--text-2)">${esc(p.comment)}</td>
+        <td style="color:var(--text-3);font-size:12px;white-space:nowrap">${fmtDate(p.create_time)}</td>
+        <td style="padding-right:20px;text-align:right">
+          ${p.profile_url?`<a href="${p.profile_url}" target="_blank" rel="noopener" class="mini-btn primary" style="text-decoration:none;display:inline-block">看主页 ↗</a>`:'—'}
+        </td>
+      </tr>`).join('')}</tbody></table></div>
+      <div class="note">共识别 ${ps.length} 个同行。他们出现在你评论区，说明已经关注你的内容。</div>`;
+  }catch(e){
+    $('#recon-peers').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
+  }
+}
+
+// ==================== 分身 ====================
+async function loadAvatar(){
+  $('#avatar-sub').textContent = 'AI 分身管理';
+  $('#avatar-status').innerHTML = `
+    <div class="info-box">分身功能尚未接入工作台，需要时可通过命令行操作。<br>
+    当前账号状态：<strong>未创建分身，三个场景均未开通</strong>。</div>
+    <div style="font-size:13px;color:var(--text-2);line-height:2">
+      <div><strong>能做什么：</strong>创建分身、设置人设、克隆音色、开通评论/AI聊天/私聊三个场景</div>
+      <div><strong>不能做什么：</strong><span style="color:var(--brand)">分身无法主动发消息</span>，只能在用户找你时被动回复</div>
+    </div>`;
+}
+
+// ==================== 采集记录 ====================
+async function loadCollect(){
+  try{
+    const d = await api('/api/overview');
+    const run = d.last_run;
+    $('#collect-body').innerHTML = `
+      <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi"><div class="kpi-label">公开作品</div><div class="kpi-val" style="font-size:26px">${d.content.aweme_count}</div></div>
+        <div class="kpi"><div class="kpi-label">已存评论</div><div class="kpi-val" style="font-size:26px">${d.content.comment_count}</div></div>
+        <div class="kpi"><div class="kpi-label">线索总数</div><div class="kpi-val" style="font-size:26px">${d.leads.total}</div></div>
+        <div class="kpi"><div class="kpi-label">评论覆盖率</div><div class="kpi-val" style="font-size:26px">${d.coverage.avg_pct??'—'}${d.coverage.avg_pct!=null?'%':''}</div></div>
+      </div>
+      <div class="card">
+        <div class="card-t" style="margin-bottom:16px">最近一次采集</div>
+        ${run?`<div style="font-size:13px;line-height:2.1;color:var(--text-2)">
+          <div><strong>开始：</strong>${fmtDT(run.started_at)}</div>
+          <div><strong>结束：</strong>${fmtDT(run.finished_at)}</div>
+          <div><strong>状态：</strong><span style="color:${run.status==='success'?'var(--green)':'var(--money)'}">${run.status}</span></div>
+          <div><strong>作品：</strong>${run.aweme_fetched??0} 条 &nbsp; <strong>评论：</strong>${run.comment_fetched??0} 条</div>
+          ${run.error?`<div style="color:var(--brand)"><strong>错误：</strong>${esc(run.error)}</div>`:''}
+        </div>`:'<div class="empty">还没有采集记录</div>'}
+      </div>`;
+  }catch(e){ toast('加载失败: '+e.message); }
+}
+
+// ==================== 顶栏 ====================
+async function loadToken(){
+  try{
+    const d = await api('/api/token');
+    const pill = $('#token-pill');
+    pill.className = 'token-pill';
+    if(!d.logged_in){
+      pill.classList.add('danger');
+      $('#token-text').textContent = '未登录';
+      return;
+    }
+    const m = d.remain_minutes;
+    if(m==null){ $('#token-text').textContent = '已登录'; return; }
+    if(m <= 0){
+      pill.classList.add('danger');
+      $('#token-text').textContent = '凭证已过期';
+    } else if(m < 60){
+      pill.classList.add('danger');
+      $('#token-text').textContent = `凭证 ${m} 分钟后过期`;
+    } else if(m < 180){
+      $('#token-text').textContent = `凭证 ${Math.floor(m/60)} 小时 ${m%60} 分后过期`;
+    } else {
+      pill.classList.add('ok');
+      $('#token-text').textContent = `凭证 ${Math.floor(m/60)} 小时后过期`;
+    }
+  }catch(e){ $('#token-text').textContent = '状态未知'; }
+}
+
+async function doCollect(){
+  const btn = $('#btn-collect');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 采集中';
+  try{
+    const r = await post('/api/collect', {});
+    if(!r.ok){ toast(r.message||'无法启动'); return; }
+    toast('已开始采集，请稍候…');
+    // 轮询状态
+    const poll = setInterval(async ()=>{
+      try{
+        const s = await api('/api/collect/status');
+        if(!s.running){
+          clearInterval(poll);
+          btn.disabled = false;
+          btn.textContent = '立即采集';
+          toast('采集完成，已刷新');
+          refreshAll();
+        }
+      }catch(e){}
+    }, 2000);
+  }catch(e){
+    toast('采集失败: '+e.message);
+    btn.disabled = false;
+    btn.textContent = '立即采集';
+  }
+}
+
+async function rebuildLeads(){
+  toast('需要命令行执行: python3 build_leads.py');
+}
+
+function reLogin(){
+  toast('请在终端执行: ~/.local/bin/douyin-open-cli auth login');
+}
+
+function refreshAll(){
+  loadToken();
+  loadAccounts();
+  loadOverview();
+  const active = document.querySelector('.page.active');
+  if(active){
+    const p = active.id.replace('page-','');
+    const f = {leads:loadLeads, customers:loadCustomers, works:loadWorks, collect:loadCollect}[p];
+    if(f) f();
+  }
+}
+
+// ==================== 模态 ====================
+function showModal(html){
+  $('#modal-box').innerHTML = html;
+  $('#modal-mask').classList.add('show');
+}
+function closeModal(){
+  $('#modal-mask').classList.remove('show');
+}
+$('#modal-mask').addEventListener('click', e=>{
+  if(e.target.id==='modal-mask') closeModal();
+});
+
+// ==================== 启动 ====================
+loadToken();
+loadAccounts();
+const initPage = (location.hash||'').replace('#','') || 'overview';
+go(initPage);
+window.addEventListener('hashchange', ()=>go((location.hash||'').replace('#','')||'overview'));
+setInterval(loadToken, 60000);
+</script>
+
+</body>
+</html>

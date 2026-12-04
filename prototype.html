@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音运营工作台 · 界面原型</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161b22; --panel2:#1c232c; --line:#252d38;
+    --text:#e6edf3; --dim:#8b98a5; --dim2:#5c6b7a;
+    --accent:#fe2c55; --accent2:#25f4ee;
+    --ok:#3fb950; --warn:#d29922; --money:#e3b341;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    background:var(--bg); color:var(--text); display:flex; min-height:100vh;
+    font-size:14px; line-height:1.5;
+  }
+  /* ---------- 侧边栏 ---------- */
+  .sidebar{
+    width:210px; background:var(--panel); border-right:1px solid var(--line);
+    padding:18px 0; flex-shrink:0; display:flex; flex-direction:column;
+  }
+  .brand{padding:0 18px 18px; display:flex; align-items:center; gap:9px;}
+  .brand-icon{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),#ff6b81);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+  }
+  .brand-txt{font-weight:600;font-size:14px;letter-spacing:.3px}
+  .brand-sub{font-size:10px;color:var(--dim2);letter-spacing:.5px}
+  .nav{display:flex;flex-direction:column;gap:1px;padding:0 8px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;
+    cursor:pointer;color:var(--dim);transition:.12s;font-size:13.5px;
+  }
+  .nav-item:hover{background:var(--panel2);color:var(--text)}
+  .nav-item.active{background:rgba(254,44,85,.13);color:#fff;font-weight:500}
+  .nav-item.active .ico{color:var(--accent)}
+  .ico{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+  .badge{
+    margin-left:auto;background:var(--accent);color:#fff;font-size:10px;
+    padding:1px 6px;border-radius:9px;font-weight:600;
+  }
+  .nav-sep{height:1px;background:var(--line);margin:12px 18px}
+  .sidebar-foot{margin-top:auto;padding:14px 18px 0;font-size:11px;color:var(--dim2);line-height:1.7}
+
+  /* ---------- 主区 ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+    padding:0 22px;gap:14px;background:var(--panel);flex-shrink:0;
+  }
+  .acct{display:flex;align-items:center;gap:9px}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;
+    background:linear-gradient(135deg,#2d5a3d,#4a8f5e);display:flex;
+    align-items:center;justify-content:center;font-size:11px;font-weight:600;
+  }
+  .acct-name{font-weight:600;font-size:13.5px}
+  .acct-meta{font-size:11px;color:var(--dim2)}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .token-pill{
+    display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;
+    background:rgba(210,153,34,.13);border:1px solid rgba(210,153,34,.3);
+    font-size:11.5px;color:var(--warn);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--warn);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .btn{
+    padding:6px 13px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);
+    color:var(--text);cursor:pointer;font-size:12.5px;font-family:inherit;transition:.12s;
+  }
+  .btn:hover{background:#232c37}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+  .btn-primary:hover{background:#e01f45}
+
+  .content{padding:22px;overflow-y:auto;flex:1}
+  .page{display:none}
+  .page.active{display:block;animation:fade .18s}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- 通用 ---------- */
+  .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+  .ph h1{font-size:17px;font-weight:600}
+  .ph .sub{font-size:12px;color:var(--dim2)}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;
+  }
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3-2{grid-template-columns:1.6fr 1fr}
+  .stat-label{font-size:11.5px;color:var(--dim);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .stat-val{font-size:25px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .stat-delta{font-size:11.5px;margin-top:5px;display:flex;align-items:center;gap:4px}
+  .up{color:var(--ok)} .down{color:var(--accent)} .flat{color:var(--dim2)}
+
+  /* ---------- 图表 ---------- */
+  .chart-wrap{position:relative;height:150px;margin-top:6px}
+  svg{display:block;overflow:visible}
+  .spark-area{fill:url(#grad1)}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--dim);margin-top:10px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+  /* ---------- 表格 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{
+    text-align:left;padding:9px 10px;color:var(--dim2);font-weight:500;
+    font-size:11px;letter-spacing:.4px;border-bottom:1px solid var(--line);
+    text-transform:uppercase;white-space:nowrap;
+  }
+  td{padding:10px;border-bottom:1px solid rgba(37,45,56,.55);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,.017)}
+  .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .cover{
+    width:36px;height:48px;border-radius:5px;background:var(--panel2);
+    display:flex;align-items:center;justify-content:center;font-size:9px;
+    color:var(--dim2);flex-shrink:0;border:1px solid var(--line);overflow:hidden;
+  }
+  .title-cell{display:flex;gap:10px;align-items:center;min-width:0}
+  .title-txt{
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    max-width:340px;font-size:12.5px;
+  }
+  .tag{
+    display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;
+    background:var(--panel2);color:var(--dim);margin-right:4px;
+  }
+
+  /* ---------- 线索池 ---------- */
+  .filter-row{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+  .chip{
+    padding:5px 12px;border-radius:16px;border:1px solid var(--line);
+    background:transparent;color:var(--dim);cursor:pointer;font-size:12px;
+    font-family:inherit;transition:.12s;display:flex;align-items:center;gap:6px;
+  }
+  .chip:hover{border-color:#3a4552;color:var(--text)}
+  .chip.on{background:rgba(254,44,85,.14);border-color:rgba(254,44,85,.45);color:#ff8fa3}
+  .chip .cnt{font-size:10.5px;opacity:.65}
+
+  .lead{
+    display:flex;gap:12px;padding:13px;border-radius:8px;border:1px solid var(--line);
+    margin-bottom:8px;background:var(--panel);transition:.12s;align-items:flex-start;
+  }
+  .lead:hover{border-color:#33404e}
+  .lead.hot{border-left:3px solid var(--money)}
+  .lead-body{flex:1;min-width:0}
+  .lead-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .lead-user{font-size:12.5px;font-weight:500}
+  .lead-text{font-size:13px;margin-bottom:6px;color:#cfd8e3}
+  .lead-src{font-size:11px;color:var(--dim2);display:flex;gap:8px;align-items:center}
+  .lead-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+  .mini-btn{
+    padding:4px 10px;font-size:11.5px;border-radius:6px;border:1px solid var(--line);
+    background:transparent;color:var(--dim);cursor:pointer;font-family:inherit;
+  }
+  .mini-btn:hover{background:var(--panel2);color:var(--text)}
+  .cat{
+    font-size:10.5px;padding:2px 8px;border-radius:5px;font-weight:500;white-space:nowrap;
+  }
+  .cat-price{background:rgba(227,179,65,.16);color:var(--money)}
+  .cat-coop{background:rgba(63,185,80,.16);color:var(--ok)}
+  .cat-ship{background:rgba(88,166,255,.16);color:#58a6ff}
+  .cat-ask{background:rgba(139,152,165,.16);color:var(--dim)}
+  .cat-like{background:rgba(37,244,238,.13);color:var(--accent2)}
+  .cat-noise{background:rgba(92,107,122,.13);color:var(--dim2)}
+  .status-pill{font-size:10.5px;color:var(--dim2);border:1px dashed var(--line);padding:2px 7px;border-radius:5px}
+
+  /* ---------- 发布台 ---------- */
+  .dropzone{
+    border:1.5px dashed #33404e;border-radius:var(--radius);padding:34px;
+    text-align:center;color:var(--dim);cursor:pointer;transition:.15s;
+    background:rgba(255,255,255,.008);
+  }
+  .dropzone:hover{border-color:var(--accent);background:rgba(254,44,85,.045)}
+  .dz-icon{font-size:26px;margin-bottom:9px;opacity:.6}
+  .dz-main{font-size:13.5px;color:var(--text);margin-bottom:4px}
+  .dz-sub{font-size:11.5px;color:var(--dim2)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px}
+  .input{
+    width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-family:inherit;font-size:13px;
+  }
+  .input:focus{outline:none;border-color:var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .warn-box{
+    background:rgba(210,153,34,.09);border:1px solid rgba(210,153,34,.28);
+    border-radius:8px;padding:11px 13px;font-size:12px;color:#e8c27a;
+    display:flex;gap:9px;align-items:flex-start;margin:14px 0;
+  }
+
+  /* ---------- 时间线 ---------- */
+  .tl{position:relative;padding-left:22px}
+  .tl::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line)}
+  .tl-item{position:relative;padding-bottom:18px}
+  .tl-item::before{
+    content:'';position:absolute;left:-21px;top:5px;width:9px;height:9px;
+    border-radius:50%;background:var(--panel);border:2px solid var(--dim2);
+  }
+  .tl-item.done::before{border-color:var(--ok);background:var(--ok)}
+  .tl-item.now::before{border-color:var(--accent);background:var(--accent)}
+  .tl-t{font-size:12.5px;font-weight:500;margin-bottom:2px}
+  .tl-d{font-size:11.5px;color:var(--dim2)}
+
+  .guard{
+    background:rgba(254,44,85,.06);border:1px solid rgba(254,44,85,.2);
+    border-radius:8px;padding:12px 14px;font-size:12px;color:#ffa9ba;margin-bottom:14px;
+  }
+  .note{font-size:11.5px;color:var(--dim2);margin-top:10px;line-height:1.7}
+  .proto{
+    display:inline-block;padding:2px 7px;background:rgba(88,166,255,.12);
+    color:#58a6ff;border-radius:4px;font-size:10px;letter-spacing:.4px;margin-left:8px;
+    vertical-align:middle;font-weight:500;
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">抖</div>
+    <div>
+      <div class="brand-txt">运营工作台</div>
+      <div class="brand-sub">示例账号</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-page="overview"><span class="ico">◫</span>总览</div>
+    <div class="nav-item" data-page="leads"><span class="ico">◈</span>线索池<span class="badge">12</span></div>
+    <div class="nav-item" data-page="works"><span class="ico">▤</span>作品库</div>
+    <div class="nav-item" data-page="publish"><span class="ico">↑</span>发布台</div>
+    <div class="nav-item" data-page="recon"><span class="ico">◎</span>同行侦察</div>
+    <div class="nav-item" data-page="avatar"><span class="ico">◐</span>AI 分身</div>
+  </nav>
+  <div class="nav-sep"></div>
+  <nav class="nav">
+    <div class="nav-item" data-page="collect"><span class="ico">↻</span>采集记录</div>
+    <div class="nav-item" data-page="settings"><span class="ico">⚙</span>设置</div>
+  </nav>
+  <div class="sidebar-foot">
+    本地 SQLite<br>
+    最后采集 16:27
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="acct">
+      <div class="avatar">19</div>
+      <div>
+        <div class="acct-name">示例账号</div>
+        <div class="acct-meta">水果供应链 · 个人号</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="token-pill"><span class="dot"></span>凭证 5h51m 后过期</div>
+      <button class="btn">重新登录</button>
+      <button class="btn btn-primary">立即采集</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ 总览 ============ -->
+    <div class="page active" id="page-overview">
+      <div class="ph">
+        <h1>总览</h1>
+        <span class="sub">数据截至 2026-12-04 16:27</span>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:12px">
+        <div class="card">
+          <div class="stat-label">粉丝数</div>
+          <div class="stat-val">25,089</div>
+          <div class="stat-delta up">↑ 128&nbsp;<span style="color:var(--dim2)">近 30 天</span></div>
+        </div>
+        <div class="card">
+          <div class="stat-label">作品数</div>
+          <div class="stat-val">141</div>
+          <div class="stat-delta flat">— 近 30 天 +1</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">累计获赞</div>
+          <div class="stat-val">177,096</div>
+          <div class="stat-delta up">↑ 342&nbsp;<span style="color:var(--dim2)">近 30 天</span></div>
+        </div>
+        <div class="card">
+          <div class="stat-label">线索待处理</div>
+          <div class="stat-val" style="color:var(--money)">12</div>
+          <div class="stat-delta" style="color:var(--dim2)">其中询价 5 · 合作 7</div>
+        </div>
+      </div>
+
+      <div class="grid g3-2" style="margin-bottom:12px">
+        <div class="card">
+          <div class="stat-label">互动趋势 · 近 30 天</div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 600 150" preserveAspectRatio="none" style="width:100%;height:150px">
+              <defs>
+                <linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fe2c55" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#fe2c55" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="spark-area" d="M0,110 L50,104 L100,112 L150,96 L200,100 L250,88 L300,92 L350,74 L400,80 L450,62 L500,68 L550,48 L600,54 L600,150 L0,150 Z"/>
+              <path d="M0,110 L50,104 L100,112 L150,96 L200,100 L250,88 L300,92 L350,74 L400,80 L450,62 L500,68 L550,48 L600,54"
+                    fill="none" stroke="#fe2c55" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="600" cy="54" r="3.5" fill="#fe2c55"/>
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i style="background:#fe2c55"></i>赞评藏转总量</span>
+            <span style="color:var(--dim2)">— 示意图，需采集 30 天后填充真实曲线</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">线索构成</div>
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span>💰 询价</span><span style="color:var(--money)">5</span>
+            </div>
+            <div style="height:5px;background:var(--panel2);border-radius:3px;margin-bottom:11px">
+              <div style="width:42%;height:100%;background:var(--money);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span>🤝 合作</span><span style="color:var(--ok)">7</span>
+            </div>
+            <div style="height:5px;background:var(--panel2);border-radius:3px;margin-bottom:11px">
+              <div style="width:58%;height:100%;background:var(--ok);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+              <span>📦 发货</span><span style="color:#58a6ff">3</span>
+            </div>
+            <div style="height:5px;background:var(--panel2);border-radius:3px">
+              <div style="width:25%;height:100%;background:#58a6ff;border-radius:3px"></div>
+            </div>
+          </div>
+          <div class="note">按实测样本，约 25% 评论含成交意图</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label" style="margin-bottom:12px">最近作品表现</div>
+        <table>
+          <thead>
+            <tr><th>作品</th><th class="num">赞</th><th class="num">评</th><th class="num">藏</th><th class="num">转</th><th>发布</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">蓝莓源头供应商，品质高，货源稳定，量大有价！</div></div></td>
+              <td class="num">32</td><td class="num" style="color:var(--money)">8</td><td class="num">14</td><td class="num">9</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-01-30</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">赣南脐橙源头供应链，货源稳定！</div></div></td>
+              <td class="num">19</td><td class="num" style="color:var(--money)">5</td><td class="num">7</td><td class="num">5</td>
+              <td style="color:var(--dim2);white-space:nowrap">2025-12-03</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">您们要的脐橙礼盒装它来了！</div></div></td>
+              <td class="num">12</td><td class="num">0</td><td class="num">4</td><td class="num">0</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-01-18</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">（无标题）</div></div></td>
+              <td class="num">11</td><td class="num" style="color:var(--money)">4</td><td class="num">2</td><td class="num">1</td>
+              <td style="color:var(--dim2);white-space:nowrap">2025-12-17</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">苹果粉蕉源头供应链，开9%专票包售后</div></div></td>
+              <td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-10-22</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">以上为 2026-12-04 实测真实数据。<span class="proto">真实</span></div>
+      </div>
+    </div>
+
+    <!-- ============ 线索池 ============ -->
+    <div class="page" id="page-leads">
+      <div class="ph">
+        <h1>线索池</h1>
+        <span class="sub">从 141 条作品的评论里自动捞出的客户线索</span>
+      </div>
+
+      <div class="guard">
+        <strong>为什么这是最重要的页面：</strong>你的号靠成交吃饭，不靠点赞。评论区里那句"什么价格"，价值远超 100 个赞。
+      </div>
+
+      <div class="filter-row">
+        <button class="chip on">全部 <span class="cnt">38</span></button>
+        <button class="chip">💰 询价 <span class="cnt">5</span></button>
+        <button class="chip">🤝 合作 <span class="cnt">7</span></button>
+        <button class="chip">📦 发货 <span class="cnt">3</span></button>
+        <button class="chip">❓ 咨询 <span class="cnt">4</span></button>
+        <button class="chip">👍 互动 <span class="cnt">12</span></button>
+        <button class="chip">🚫 噪声 <span class="cnt">7</span></button>
+      </div>
+
+      <div class="filter-row" style="margin-top:-6px">
+        <button class="chip on">未处理 <span class="cnt">12</span></button>
+        <button class="chip">已联系 <span class="cnt">18</span></button>
+        <button class="chip">已成交 <span class="cnt">3</span></button>
+        <button class="chip">已忽略 <span class="cnt">5</span></button>
+      </div>
+
+      <div style="margin-top:16px">
+
+        <div class="lead hot">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-price">💰 询价</span>
+              <span class="lead-user">67122659029</span>
+              <span class="status-pill">未处理</span>
+            </div>
+            <div class="lead-text">什么价格</div>
+            <div class="lead-src">
+              <span>来自《蓝莓源头供应商，品质高，货源稳定，量大有价！》</span>
+              <span>·</span><span>2026-01-31 09:49</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <button class="mini-btn">复制话术</button>
+            <button class="mini-btn">去回复</button>
+          </div>
+        </div>
+
+        <div class="lead hot">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-coop">🤝 合作</span>
+              <span class="lead-user">果链优选</span>
+              <span class="status-pill">未处理</span>
+            </div>
+            <div class="lead-text">怎么合作</div>
+            <div class="lead-src">
+              <span>来自《蓝莓源头供应商，品质高，货源稳定，量大有价！》</span>
+              <span>·</span><span>2026-01-30 17:26</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <button class="mini-btn">复制话术</button>
+            <button class="mini-btn">去回复</button>
+          </div>
+        </div>
+
+        <div class="lead">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-price">💰 询价</span>
+              <span class="lead-user">鲜果批发老王</span>
+              <span class="status-pill">未处理</span>
+            </div>
+            <div class="lead-text">一米五箱多少钱能发货</div>
+            <div class="lead-src">
+              <span>来自《赣南脐橙源头供应链，货源稳定！》</span>
+              <span>·</span><span>2026-01-28 14:02</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <button class="mini-btn">复制话术</button>
+            <button class="mini-btn">去回复</button>
+          </div>
+        </div>
+
+        <div class="lead">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-ship">📦 发货</span>
+              <span class="lead-user">水果超市_李</span>
+              <span class="status-pill">未处理</span>
+            </div>
+            <div class="lead-text">发到广州多久，走冷链吗</div>
+            <div class="lead-src">
+              <span>来自《您们要的脐橙礼盒装它来了！》</span>
+              <span>·</span><span>2026-02-01 10:15</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <button class="mini-btn">复制话术</button>
+            <button class="mini-btn">去回复</button>
+          </div>
+        </div>
+
+        <div class="lead">
+          <div class="lead-body">
+            <div class="lead-head">
+              <span class="cat cat-noise">🚫 噪声</span>
+              <span class="lead-user">专业印刷</span>
+              <span class="status-pill">未处理</span>
+            </div>
+            <div class="lead-text">[赞][赞][赞]</div>
+            <div class="lead-src">
+              <span>来自《蓝莓源头供应商，品质高，货源稳定，量大有价！》</span>
+              <span>·</span><span>2026-01-31 10:09</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <button class="mini-btn">忽略</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="note">
+        <span class="proto">真实</span> 前两条为本次拉取的真实评论；其余为按同类号评论特征构造的样式示意。<br>
+        <span class="proto">真实</span> 分类规则由本地关键词库判定，可随时调整，不影响抖音侧任何数据。
+      </div>
+    </div>
+
+    <!-- ============ 作品库 ============ -->
+    <div class="page" id="page-works">
+      <div class="ph">
+        <h1>作品库</h1>
+        <span class="sub">141 条作品 · 可按互动/评论/时间排序</span>
+      </div>
+
+      <div class="filter-row">
+        <button class="chip on">全部作品</button>
+        <button class="chip">有评论</button>
+        <button class="chip">近 7 天</button>
+        <button class="chip">近 30 天</button>
+        <button class="chip">近 90 天</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>作品</th>
+              <th class="num">赞</th><th class="num">评</th><th class="num">藏</th><th class="num">转</th>
+              <th class="num">互动合计</th>
+              <th>发布时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">蓝莓源头供应商，品质高，货源稳定，量大有价！</div></div></td>
+              <td class="num">32</td><td class="num">8</td><td class="num">14</td><td class="num">9</td>
+              <td class="num" style="color:var(--accent);font-weight:600">63</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-01-30</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">赣南脐橙源头供应链，货源稳定！</div></div></td>
+              <td class="num">19</td><td class="num">5</td><td class="num">7</td><td class="num">5</td>
+              <td class="num" style="font-weight:600">36</td>
+              <td style="color:var(--dim2);white-space:nowrap">2025-12-03</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">您们要的脐橙礼盒装它来了！</div></div></td>
+              <td class="num">12</td><td class="num">0</td><td class="num">4</td><td class="num">0</td>
+              <td class="num" style="font-weight:600">16</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-01-18</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">欢迎企业团单来聊，正宗赣南脐橙，品质保证</div></div></td>
+              <td class="num">11</td><td class="num">2</td><td class="num">2</td><td class="num">0</td>
+              <td class="num" style="font-weight:600">15</td>
+              <td style="color:var(--dim2);white-space:nowrap">2025-12-11</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">（无标题）</div></div></td>
+              <td class="num">11</td><td class="num">4</td><td class="num">2</td><td class="num">1</td>
+              <td class="num" style="font-weight:600">18</td>
+              <td style="color:var(--dim2);white-space:nowrap">2025-12-17</td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">苹果粉蕉源头供应链，开9%专票包售后</div></div></td>
+              <td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+              <td class="num" style="color:var(--dim2)">0</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-10-22</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <span class="proto">真实</span> 以上 6 条为实测数据。<br>
+        <strong>注意：</strong>抖音不提供播放量，这里只有赞/评/藏/转。<br>
+        每行点开可以看到该作品的完整评论，并按线索类型分类。
+      </div>
+    </div>
+
+    <!-- ============ 发布台 ============ -->
+    <div class="page" id="page-publish">
+      <div class="ph">
+        <h1>发布台</h1>
+        <span class="sub">视频 → 标题 → 封面 → 确认 → 发布</span>
+      </div>
+
+      <div class="grid g3-2">
+        <div>
+          <div class="dropzone">
+            <div class="dz-icon">↑</div>
+            <div class="dz-main">拖视频到这里，或点击选择</div>
+            <div class="dz-sub">支持 mp4 / mov，建议 1080×1920 竖屏</div>
+          </div>
+
+          <div class="field" style="margin-top:16px">
+            <label>标题文案（最多 1000 字）</label>
+            <input class="input" value="蓝莓新货到仓，果径 18mm+，一件代发支持">
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>话题标签</label>
+              <input class="input" value="#蓝莓 #水果供应链 #一件代发">
+            </div>
+            <div class="field">
+              <label>可见范围</label>
+              <input class="input" value="公开">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>封面</label>
+              <input class="input" value="视频第 2.3 秒（可改）">
+            </div>
+            <div class="field">
+              <label>允许下载</label>
+              <input class="input" value="允许">
+            </div>
+          </div>
+
+          <div class="warn-box">
+            <span>⚠</span>
+            <div>
+              <strong>发布是对外动作。</strong>点发布前会弹出完整方案让你核对：文件、标题、话题、封面、可见范围。
+              确认后才会真正上传。这是硬性二次确认，不做"一键直发"。
+            </div>
+          </div>
+
+          <div style="display:flex;gap:9px">
+            <button class="btn btn-primary" style="flex:1;padding:10px">核对方案并发布</button>
+            <button class="btn" style="padding:10px 16px">存为草稿</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">支持的高级参数</div>
+          <div style="font-size:12px;line-height:2;color:var(--dim);margin-top:8px">
+            ✓ 标题（1000 字内，可带话题）<br>
+            ✓ @ 指定用户<br>
+            ✓ 封面帧（按秒精确指定）<br>
+            ✓ 自定义封面图（先上传）<br>
+            ✓ 地理位置 POI<br>
+            ✓ 可见范围（公开 / 仅自己 / 好友）<br>
+            ✓ 是否允许下载<br>
+            ✓ 背景音乐（ID / 起止时间 / 音量）<br>
+            ✓ 小程序锚点<br>
+            ✓ 图文轮播（slide）<br>
+            ✓ 全景视频（180/360）<br>
+            <span style="color:var(--dim2)">✗ 定时发布（接口不支持）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 同行侦察 ============ -->
+    <div class="page" id="page-recon">
+      <div class="ph">
+        <h1>同行侦察</h1>
+        <span class="sub">搜一次存一次，攒出选题库</span>
+      </div>
+
+      <div style="display:flex;gap:9px;margin-bottom:16px">
+        <input class="input" placeholder="输入关键词，如：蓝莓供应链 / 一件代发 / 脐橙批发" style="flex:1">
+        <button class="btn btn-primary" style="padding:0 20px">搜索并入库</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="chip on">综合</button>
+        <button class="chip">按点赞</button>
+        <button class="chip">最新</button>
+        <button class="chip">近 7 天</button>
+        <button class="chip">1-5 分钟</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead>
+            <tr><th>标题</th><th class="num">点赞</th><th>作者</th><th>发布</th><th style="width:60px"></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">如何判断你的蓝莓可以摘了 为什么你摘下来的蓝莓要么酸</div></div></td>
+              <td class="num">—</td>
+              <td style="color:var(--dim)">—</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-04-11</td>
+              <td><button class="mini-btn">收录</button></td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><div class="cover">图</div><div class="title-txt">我真的太爱吃蓝莓了 #蓝莓 #抖音美食推荐官 #吃货</div></div></td>
+              <td class="num">—</td>
+              <td style="color:var(--dim)">—</td>
+              <td style="color:var(--dim2);white-space:nowrap">2026-12-03</td>
+              <td><button class="mini-btn">收录</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <span class="proto">真实</span> 上面两条是本次真实搜索结果。<br>
+        <strong>限制说明：</strong>搜索结果里能拿到标题、封面、发布时间、内容文本，但<strong>点赞数不一定完整返回</strong>——
+        这就是为什么"竞品分析"做不到像自己作品那么精准。变现靠的是选题和标题结构，不是精确数字。
+      </div>
+    </div>
+
+    <!-- ============ AI 分身 ============ -->
+    <div class="page" id="page-avatar">
+      <div class="ph">
+        <h1>AI 分身</h1>
+        <span class="sub">当前状态：<span style="color:var(--warn)">尚未创建</span></span>
+      </div>
+
+      <div class="guard">
+        <strong>先想清楚再用：</strong>分身只能在用户主动找你时被动回复，<strong>不能主动发消息</strong>。
+        它接的是"自动应答"，不是"主动营销"。以你目前的咨询量，建议先看线索池有多少，再决定要不要开。
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <div class="stat-label">路线 A · 官方托管<span style="color:var(--dim2);font-size:10.5px;margin-left:6px">零代码</span></div>
+          <div style="font-size:12.5px;color:var(--dim);line-height:1.9;margin-top:10px">
+            抖音官方提供大模型，开箱即用。<br>
+            • 人设可由你 141 条作品自动生成<br>
+            • 可克隆你自己的音色<br>
+            • 三个场景：评论 / AI 聊天 / 私信<br>
+            • 无需部署，点开即生效
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:14px;padding:9px">创建分身</button>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">路线 B · 自己写代码<span style="color:var(--dim2);font-size:10.5px;margin-left:6px">开发者模式</span></div>
+          <div style="font-size:12.5px;color:var(--dim);line-height:1.9;margin-top:10px">
+            下载 Node.js 模板，深度定制。<br>
+            • 返回商品卡 / 服务卡 / 小程序卡<br>
+            • 可接方舟大模型或自有模型<br>
+            • 自定义开场白、推荐词、回评逻辑<br>
+            • 上传 ZIP → 云端部署（约 3-5 分钟）
+          </div>
+          <button class="btn" style="width:100%;margin-top:14px;padding:9px">下载代码模板</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="stat-label">三个可开通场景</div>
+        <table style="margin-top:8px">
+          <thead><tr><th>场景</th><th>触发方式</th><th>能力</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:500">评论</td>
+              <td style="color:var(--dim)">作品评论区收到新评论时</td>
+              <td style="color:var(--dim)">自动回评或按规则跳过</td>
+              <td><span class="status-pill">未开通</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">AI 聊天</td>
+              <td style="color:var(--dim)">用户进入分身聊天窗口</td>
+              <td style="color:var(--dim)">开场白 / 推荐词 / 流式对话 + 卡片</td>
+              <td><span class="status-pill">未开通</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">私聊</td>
+              <td style="color:var(--dim)">私信单聊收到消息时</td>
+              <td style="color:var(--dim)">独立记忆 + 人设 + 卡片</td>
+              <td><span class="status-pill">未开通</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <span class="proto">真实</span> 你的账号目前三个场景全部未开通，也没有分身。<br>
+          群聊场景接口不支持，做不了。
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 采集记录 ============ -->
+    <div class="page" id="page-collect">
+      <div class="ph">
+        <h1>采集记录</h1>
+        <span class="sub">每天一次，攒出时间序列</span>
+      </div>
+
+      <div class="guard">
+        <strong>为什么必须本地存：</strong>抖音接口不提供历史数据。今天不存，明天就永远补不回来。
+        存本地 SQLite，单文件，随时可导出备份。
+      </div>
+
+      <div class="card">
+        <div class="stat-label" style="margin-bottom:14px">采集时间线</div>
+        <div class="tl">
+          <div class="tl-item done">
+            <div class="tl-t">2026-12-04 16:27 · 手动采集</div>
+            <div class="tl-d">作品 6 条 · 评论 8 条 · 账号快照 1 条 · 耗时 4.2s</div>
+          </div>
+          <div class="tl-item now">
+            <div class="tl-t">明日 09:00 · 自动采集（待启用）</div>
+            <div class="tl-d">launchd 定时任务，电脑开机即跑</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-t">每日 09:00 重复</div>
+            <div class="tl-d">同时检测凭证有效期，过期则在工作台提示重新登录</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-top:12px">
+        <div class="card">
+          <div class="stat-label">已存作品快照</div>
+          <div class="stat-val" style="font-size:20px">6</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">已存评论</div>
+          <div class="stat-val" style="font-size:20px">8</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">数据库体积</div>
+          <div class="stat-val" style="font-size:20px">48 KB</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">连续采集天数</div>
+          <div class="stat-val" style="font-size:20px">1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 设置 ============ -->
+    <div class="page" id="page-settings">
+      <div class="ph"><h1>设置</h1></div>
+
+      <div class="grid g2">
+        <div class="card">
+          <div class="stat-label">线索分类规则</div>
+          <div style="font-size:12px;color:var(--dim);line-height:1.9;margin-top:8px">
+            本地关键词表，随时可改，不动抖音任何数据。<br><br>
+            <code style="background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:11px">💰 询价</code>
+            价格 / 多少 / 报价 / 几块 / 一斤 / 怎么卖<br>
+            <code style="background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:11px">🤝 合作</code>
+            合作 / 代理 / 拿货 / 批发 / 供货 / 加盟<br>
+            <code style="background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:11px">📦 发货</code>
+            发货 / 多久 / 物流 / 冷链 / 快递
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">回复话术模板</div>
+          <div style="font-size:12px;color:var(--dim);line-height:1.9;margin-top:8px">
+            <strong style="color:var(--text)">报价类（统一引导私信）</strong><br>
+            "老板你好，具体价格按量走，方便私信发下你是哪个城市、预计要多少件吗？我给你报个实在价 👉"<br><br>
+            <strong style="color:var(--text)">合作类</strong><br>
+            "感谢关注！我们做源头直供，一件代发也接。私信留个联系方式，发你资料和报价表。"
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="stat-label">数据与备份</div>
+        <div style="display:flex;gap:9px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn">导出作品数据 → Excel</button>
+          <button class="btn">导出线索池 → CSV</button>
+          <button class="btn">备份数据库</button>
+          <button class="btn">清除所有本地数据</button>
+        </div>
+        <div class="note">
+          所有数据只存在你本机 <code>抖音工作台/data/</code>，不上传任何服务器。<br>
+          清除操作会二次确认，不可恢复。
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    const target = document.getElementById('page-' + item.dataset.page);
+    if (target) target.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const group = Array.from(chip.parentElement.children);
+    group.forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+  });
+});
+</script>
+
+</body>
+</html>
