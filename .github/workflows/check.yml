@@ -1,0 +1,149 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: 语法与启动检查
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.8', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 语法检查
+        run: |
+          python -m py_compile server.py collect.py build_leads.py classify.py db.py config.py
+          echo "✅ 全部 Python 文件语法正确"
+
+      - name: 零依赖检查
+        run: |
+          # 确认没有 import 第三方包
+          python - <<'EOF'
+          import ast, sys, pathlib
+
+          # 显式列出允许的标准库模块（兼容 Python 3.8，没有 stdlib_module_names）
+          ALLOWED = {
+              'os', 'sys', 're', 'json', 'time', 'sqlite3', 'datetime',
+              'subprocess', 'argparse', 'threading', 'urllib', 'http',
+              'pathlib', 'shutil', 'hashlib', 'base64', 'typing',
+              'collections', 'itertools', 'functools', 'traceback',
+              'db', 'config', 'classify',
+          }
+          bad = []
+
+          for p in pathlib.Path('.').glob('*.py'):
+              tree = ast.parse(p.read_text(encoding='utf-8'))
+              for node in ast.walk(tree):
+                  mods = []
+                  if isinstance(node, ast.Import):
+                      mods = [a.name.split('.')[0] for a in node.names]
+                  elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                      mods = [node.module.split('.')[0]]
+                  for m in mods:
+                      if m not in ALLOWED:
+                          bad.append(f'{p.name}: import {m}')
+
+          if bad:
+              print('❌ 发现未允许的依赖（本项目要求零第三方依赖）：')
+              for b in bad:
+                  print('  ', b)
+              print()
+              print('如果是标准库但不在名单里，请加到 check.yml 的 ALLOWED 集合。')
+              sys.exit(1)
+          print('✅ 零第三方依赖')
+          EOF
+
+      - name: 数据库初始化
+        run: |
+          python -c "from db import init_db; print('数据库:', init_db())"
+
+      - name: 配置生成
+        run: |
+          python -c "
+          from config import load_config
+          c = load_config()
+          assert c['port'] == 8848
+          assert 'classify' in c
+          print('✅ 配置正常')
+          "
+
+      - name: 分类器功能
+        run: |
+          python - <<'EOF'
+          from classify import classify
+
+          cases = [
+              ('什么价格', 'price'),
+              ('怎么合作', 'coop'),
+              ('发到广州多久', 'ship'),
+              ('[赞][赞][赞]', 'noise'),
+          ]
+          fails = []
+          for text, want in cases:
+              got, score, pri = classify(text)
+              if got != want:
+                  fails.append(f'{text!r}: 期望 {want}，实际 {got}')
+
+          if fails:
+              print('❌ 分类测试失败：')
+              for f in fails:
+                  print('  ', f)
+              raise SystemExit(1)
+          print('✅ 分类器正常')
+          EOF
+
+      - name: 服务启动与接口
+        run: |
+          python - <<'EOF'
+          import json, threading, time, urllib.request, sys
+          from http.server import HTTPServer
+          import server
+
+          httpd = HTTPServer(('127.0.0.1', 8899), server.Handler)
+          t = threading.Thread(target=httpd.serve_forever, daemon=True)
+          t.start()
+          time.sleep(1.5)
+
+          ok = 0
+          for ep in ['overview', 'leads', 'awemes', 'customers', 'accounts', 'config', 'templates']:
+              try:
+                  d = json.load(urllib.request.urlopen(f'http://127.0.0.1:8899/api/{ep}'))
+                  if d.get('error'):
+                      print(f'❌ /api/{ep}: {d["error"]}')
+                      sys.exit(1)
+                  ok += 1
+              except Exception as e:
+                  print(f'❌ /api/{ep}: {e}')
+                  sys.exit(1)
+
+          print(f'✅ {ok} 个接口正常')
+          httpd.shutdown()
+          EOF
+
+      - name: 前端结构
+        run: |
+          python - <<'EOF'
+          html = open('index.html', encoding='utf-8').read()
+          need = ['page-leads', 'page-customers', 'page-works',
+                  'page-publish', 'page-templates', 'page-settings']
+          missing = [n for n in need if n not in html]
+          if missing:
+              print('❌ 缺少页面：', missing)
+              raise SystemExit(1)
+          print('✅ 前端结构完整')
+          EOF
